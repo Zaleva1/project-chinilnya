@@ -176,3 +176,101 @@
 Я вынес данные клиентов в отдельную таблицу `customers`. Если клиент приносит технику несколько раз, не нужно каждый раз записывать его ФИО и телефон в заказ. Вместо этого в `repair_orders` хранится только `customer_id`. Если телефон изменится, его достаточно обновить в одном месте. Это уменьшает повторение данных и помогает избежать ошибок.
 
 Также работы и запчасти вынесены в отдельные справочники и связующие таблицы. В одном заказе может быть любое количество работ и деталей без добавления новых столбцов. Цена в связующей таблице сохраняется на момент оформления соответствующей позиции, чтобы изменение цены в справочнике не меняло стоимость старых заказов.
+
+## ER-диаграмма
+
+```mermaid
+erDiagram
+    customers ||--o{ repair_orders : оформляет
+    employees ||--o{ repair_orders : принимает
+    repair_orders ||--o{ repair_order_services : включает
+    services ||--o{ repair_order_services : используется
+    repair_orders ||--o{ repair_order_parts : содержит
+    parts ||--o{ repair_order_parts : используется
+    customers {
+        integer customer_id PK
+        varchar full_name
+        varchar phone UK
+        varchar email
+    }
+    employees {
+        integer employee_id PK
+        varchar full_name
+        varchar position
+        varchar phone
+    }
+    repair_orders {
+        integer order_id PK
+        integer customer_id FK
+        integer employee_id FK
+        varchar device_type
+        varchar brand
+        varchar model
+        varchar serial_number
+        varchar status
+        text problem_description
+        text diagnosis
+        timestamptz received_at
+        timestamptz completed_at
+        timestamptz issued_at
+        timestamptz cancelled_at
+        numeric estimated_cost
+        text notes
+    }
+    services {
+        integer service_id PK
+        varchar service_name UK
+        text description
+        numeric base_price
+    }
+    parts {
+        integer part_id PK
+        varchar part_name
+        text part_description
+        numeric price
+        integer quantity_in_stock
+    }
+    repair_order_services {
+        integer order_service_id PK
+        integer order_id FK
+        integer service_id FK
+        integer quantity
+        numeric price
+    }
+    repair_order_parts {
+        integer order_part_id PK
+        integer order_id FK
+        integer part_id FK
+        integer quantity
+        numeric price
+    }
+```
+
+## Запуск в pgAdmin 4
+
+1. Создайте пустую базу `chinilnya` с кодировкой UTF8 и откройте для неё Query Tool.
+2. Через Open File откройте [schema.sql](schema.sql) и нажмите F5. Затем так же выполните [seed.sql](seed.sql) один раз. Скрипт рассчитан на новые таблицы с нумерацией от 1.
+3. Выполните [check.sql](check.sql) на исходных данных. Проверки завершаются ROLLBACK. Если выполнение прервалось, выполните `ROLLBACK;` отдельно.
+
+Триггер автоматически списывает детали и корректирует остаток при изменении или удалении позиции. Вручную уменьшать остаток повторно не нужно. Статус «Выдан» окончательный. Для отчёта время указано по Москве.
+
+## Результаты проверки 21 декабря 2026 года
+
+На PostgreSQL 17.12 под Windows в новой базе chinilnya через psql с ON_ERROR_STOP=1 успешно выполнены schema.sql, seed.sql и check.sql.
+
+| Таблица | Строк |
+| --- | ---: |
+| customers | 20 |
+| employees | 20 |
+| repair_orders | 25 |
+| services | 20 |
+| parts | 20 |
+| repair_order_services | 22 |
+| repair_order_parts | 22 |
+| **Всего** | **149** |
+
+- Все 15 некорректных операций вернули ожидаемые коды SQLSTATE. Проверены повтор телефона и позиции заказа, отсутствующий клиент, обязательность сотрудника, статусы, даты, цены, количества и нехватка деталей.
+- При попытке списать 1000 деталей позиция не появилась, остаток сохранился. При добавлении двух деталей и изменении количества до трёх остаток уменьшился на три. Удаление позиции восстановило остаток.
+- После ROLLBACK отдельный запрос подтвердил 22 позиции деталей в заказах и 178 единиц на складе из исходных 200.
+- По статусам получены 1 принятый заказ, 1 на диагностике, 4 в работе, 6 готовых, 12 выданных и 1 отменённый.
+- Отчёт на конец 15 ноября 2026 года по московскому времени показал **2** готовых, но ещё не выданных заказа.
