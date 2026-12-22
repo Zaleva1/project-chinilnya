@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Чинильня · Заказы мастерской</title>
   <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -22,80 +23,10 @@
     </div>
     <div class="head"><span>Заказ</span><span>Клиент</span><span>Техника</span><span>Статус</span></div>
     <div id="list">
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="25" aria-label="Заказ №25">
-        <span>№25<small>25.11.2026</small></span>
-        <span>Денис Котов<small>+70000000005</small></span>
-        <span>HP<small>Ноутбук</small></span>
-        <span class="badge" data-state="Принят">Принят</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="24" aria-label="Заказ №24" checked>
-        <span>№24<small>24.11.2026</small></span>
-        <span>Мария Орлова<small>+70000000004</small></span>
-        <span>Acer<small>Ноутбук</small></span>
-        <span class="badge" data-state="Диагностика">Диагностика</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="23" aria-label="Заказ №23" disabled>
-        <span>№23<small>23.11.2026</small></span>
-        <span>Алексей Волков<small>+70000000003</small></span>
-        <span>Dell<small>Ноутбук</small></span>
-        <span class="badge" data-state="Отменён">Отменён</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="22" aria-label="Заказ №22" disabled>
-        <span>№22<small>22.11.2026</small></span>
-        <span>Анна Лукина<small>+70000000002</small></span>
-        <span>Asus<small>Ноутбук</small></span>
-        <span class="badge" data-state="В работе">В работе</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="21" aria-label="Заказ №21" disabled>
-        <span>№21<small>21.11.2026</small></span>
-        <span>Иван Петров<small>+70000000001</small></span>
-        <span>Lenovo<small>Ноутбук</small></span>
-        <span class="badge" data-state="В работе">В работе</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="20" aria-label="Заказ №20" disabled>
-        <span>№20<small>20.11.2026</small></span>
-        <span>Лев Рябов<small>+70000000020</small></span>
-        <span>HP<small>Ноутбук</small></span>
-        <span class="badge" data-state="В работе">В работе</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="19" aria-label="Заказ №19" disabled>
-        <span>№19<small>19.11.2026</small></span>
-        <span>Роман Смирнов<small>+70000000019</small></span>
-        <span>Acer<small>Ноутбук</small></span>
-        <span class="badge" data-state="В работе">В работе</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="18" aria-label="Заказ №18" disabled>
-        <span>№18<small>18.11.2026</small></span>
-        <span>Инна Козлова<small>+70000000018</small></span>
-        <span>Dell<small>Ноутбук</small></span>
-        <span class="badge" data-state="Готов">Готов</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="17" aria-label="Заказ №17" disabled>
-        <span>№17<small>17.11.2026</small></span>
-        <span>Виктор Жуков<small>+70000000017</small></span>
-        <span>Asus<small>Ноутбук</small></span>
-        <span class="badge" data-state="Готов">Готов</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="order" form="repair" value="16" aria-label="Заказ №16" disabled>
-        <span>№16<small>16.11.2026</small></span>
-        <span>Вадим Морозов<small>+70000000016</small></span>
-        <span>Lenovo<small>Ноутбук</small></span>
-        <span class="badge" data-state="Готов">Готов</span>
-      </label>
     </div>
     <p id="empty" hidden>Заказы не найдены. Измени запрос или сбрось поиск.</p>
   </section>
-  <form id="repair">
+  <form id="repair" novalidate>
     <h2>Начать ремонт</h2>
     <p id="selected">№24 · Acer · Мария Орлова</p>
     <label for="diagnosis">Диагноз</label>
@@ -128,7 +59,7 @@
     <input id="qty" type="number" min="1" step="1" required value="1">
     <p id="error" role="alert"></p>
     <div class="total">Стоимость работы <b id="price">1 250 ₽</b></div>
-    <button type="submit" disabled>Взять в работу →</button>
+    <button type="submit">Взять в работу →</button>
     <p id="result" role="status"></p>
   </form>
   <section id="report">
