@@ -1,0 +1,35 @@
+GroupAggregate  (cost=1577.59..1577.99 rows=5 width=40) (actual time=3.310..3.312 rows=2 loops=1)
+  Group Key: ((date_trunc('month'::text, (o.issued_at AT TIME ZONE 'Europe/Moscow'::text)))::date), e.employee_id
+  Filter: (count(*) >= 3)
+  Rows Removed by Filter: 3
+  ->  Sort  (cost=1577.59..1577.63 rows=16 width=32) (actual time=3.307..3.308 rows=12 loops=1)
+        Sort Key: ((date_trunc('month'::text, (o.issued_at AT TIME ZONE 'Europe/Moscow'::text)))::date), e.employee_id
+        Sort Method: quicksort  Memory: 25kB
+        ->  Nested Loop  (cost=0.00..1577.27 rows=16 width=32) (actual time=0.013..3.294 rows=12 loops=1)
+              Join Filter: (e.employee_id = o.employee_id)
+              Rows Removed by Join Filter: 21
+              ->  Seq Scan on repair_orders o  (cost=0.00..1571.38 rows=16 width=12) (actual time=0.004..3.279 rows=12 loops=1)
+                    Filter: ((issued_at >= '2026-11-01 00:00:00+03'::timestamp with time zone) AND (issued_at < '2026-12-01 00:00:00+03'::timestamp with time zone))
+                    Rows Removed by Filter: 50013
+              ->  Materialize  (cost=0.00..1.30 rows=20 width=28) (actual time=0.000..0.000 rows=3 loops=12)
+                    ->  Seq Scan on employees e  (cost=0.00..1.20 rows=20 width=28) (actual time=0.002..0.002 rows=5 loops=1)
+Planning Time: 0.213 ms
+Execution Time: 3.329 ms
+
+Sort  (cost=11.24..11.26 rows=7 width=40) (actual time=0.029..0.029 rows=2 loops=1)
+  Sort Key: ((date_trunc('month'::text, (o.issued_at AT TIME ZONE 'Europe/Moscow'::text)))::date), e.employee_id
+  Sort Method: quicksort  Memory: 25kB
+  ->  HashAggregate  (cost=10.83..11.14 rows=7 width=40) (actual time=0.025..0.026 rows=2 loops=1)
+        Group Key: (date_trunc('month'::text, (o.issued_at AT TIME ZONE 'Europe/Moscow'::text)))::date, e.employee_id
+        Filter: (count(*) >= 3)
+        Batches: 1  Memory Usage: 24kB
+        Rows Removed by Filter: 3
+        ->  Hash Join  (cost=1.74..10.67 rows=21 width=32) (actual time=0.017..0.022 rows=12 loops=1)
+              Hash Cond: (o.employee_id = e.employee_id)
+              ->  Index Scan using idx_repair_orders_issued_at on repair_orders o  (cost=0.29..9.00 rows=21 width=12) (actual time=0.003..0.004 rows=12 loops=1)
+                    Index Cond: ((issued_at >= '2026-11-01 00:00:00+03'::timestamp with time zone) AND (issued_at < '2026-12-01 00:00:00+03'::timestamp with time zone))
+              ->  Hash  (cost=1.20..1.20 rows=20 width=28) (actual time=0.009..0.009 rows=20 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                    ->  Seq Scan on employees e  (cost=0.00..1.20 rows=20 width=28) (actual time=0.005..0.005 rows=20 loops=1)
+Planning Time: 0.257 ms
+Execution Time: 0.050 ms
