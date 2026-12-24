@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Чинильня · Заказы мастерской</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6a6 6 0 0 1-8 7L6 21a2.5 2.5 0 0 1-3-4l8-8a6 6 0 0 1 7-7l-4 4 4 4Z"/></svg>Чинильня</strong>
+  <span>Мастерская ремонта техники</span>
+  <nav><a href="#orders">Заказы</a><a href="#repair">Ремонт</a><a href="#report">Отчёт</a></nav>
+</div></header>
+<main class="wrap">
+  <section id="orders">
+    <h1>Последние заказы <small id="count">10</small></h1>
+    <p>Выбери заказ со статусом «Принят» или «Диагностика».</p>
+    <div class="search">
+      <input id="search" type="search" aria-label="Поиск заказов" placeholder="Номер, клиент, телефон или марка">
+      <button id="clear" type="button" hidden>Сбросить</button>
+    </div>
+    <div class="head"><span>Заказ</span><span>Клиент</span><span>Техника</span><span>Статус</span></div>
+    <div id="list">
+    </div>
+    <p id="empty" hidden>Заказы не найдены. Измени запрос или сбрось поиск.</p>
+  </section>
+  <form id="repair" novalidate>
+    <h2>Начать ремонт</h2>
+    <p id="selected">№24 · Acer · Мария Орлова</p>
+    <label for="diagnosis">Диагноз</label>
+    <textarea id="diagnosis" required rows="2">Неисправен разъём питания</textarea>
+    <label for="service">Услуга</label>
+    <select id="service" required>
+          <option value="">Выбери услугу</option>
+          <option value="1">Замена клавиатуры · 500 ₽</option>
+          <option value="2">Замена матрицы · 750 ₽</option>
+          <option value="3">Замена вентилятора · 1000 ₽</option>
+          <option value="4" selected>Замена разъёма питания · 1250 ₽</option>
+          <option value="5">Замена аккумулятора · 1500 ₽</option>
+          <option value="6">Замена тачпада · 500 ₽</option>
+          <option value="7">Замена шлейфа экрана · 750 ₽</option>
+          <option value="8">Замена динамика · 1000 ₽</option>
+          <option value="9">Замена микрофона · 1250 ₽</option>
+          <option value="10">Замена камеры · 1500 ₽</option>
+          <option value="11">Замена петли · 500 ₽</option>
+          <option value="12">Замена крышки · 750 ₽</option>
+          <option value="13">Замена платы питания · 1000 ₽</option>
+          <option value="14">Замена антенны · 1250 ₽</option>
+          <option value="15">Замена модуля Wi-Fi · 1500 ₽</option>
+          <option value="16">Замена накопителя SSD · 500 ₽</option>
+          <option value="17">Замена модуля памяти · 750 ₽</option>
+          <option value="18">Замена радиатора · 1000 ₽</option>
+          <option value="19">Замена кнопки питания · 1250 ₽</option>
+          <option value="20">Замена порта USB · 1500 ₽</option>
+    </select>
+    <label for="qty">Количество</label>
+    <input id="qty" type="number" min="1" step="1" required value="1">
+    <p id="error" role="alert"></p>
+    <div class="total">Стоимость работы <b id="price">1 250 ₽</b></div>
+    <button type="submit">Взять в работу →</button>
+    <p id="result" role="status"></p>
+  </form>
+  <section id="report">
+    <h2>Выдача · ожидание дольше среднего</h2>
+    <p>На конец 15.11.2026 по Москве · среднее ожидание 26 ч</p>
+    <div class="summary"><b>№13</b> Дарья Лисина <a href="tel:+70000000013">+70000000013</a><b>38 ч</b></div>
+  </section>
+</main>
+</body>
+</html>
